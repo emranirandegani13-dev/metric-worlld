@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b141a">
+<title>پنل مدیریت | متریک</title>
+<style>
+:root{--bg:#0b141a;--panel:#1c2529;--panel2:#111b21;--line:#2a3942;--text:#e9edef;--muted:#8696a0;--cyan:#00a884;--cyan2:#06cf9c;--gold:#f5c518;--red:#ea4335;--shadow:0 2px 10px rgba(0,0,0,.35)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,system-ui,sans-serif;min-height:100vh}
+.wrap{max-width:1100px;margin:auto;padding:20px 16px 48px}
+.admin-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#00a884,#06cf9c);display:grid;place-items:center;color:#0b141a;font-weight:800;font-size:18px}
+h1{font-size:22px;margin:0;font-weight:700}h1 span{color:var(--cyan2)}
+.muted{color:var(--muted);font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0;box-shadow:var(--shadow)}
+.card h2{font-size:16px;margin:0 0 12px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.stat-card{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
+.stat-card .label{font-size:12px;color:var(--muted)}
+.stat-card .stat{font-size:28px;color:var(--cyan2);font-weight:700;margin-top:8px}
+input,button,select{font:inherit;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);width:100%;margin:6px 0}
+input:focus,select:focus{outline:none;border-color:var(--cyan)}
+button{background:var(--cyan);color:#0b141a;font-weight:700;cursor:pointer;border:none}
+button:hover{background:var(--cyan2)}
+button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+button.warn{background:var(--gold);color:#0b141a}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.toolbar label{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.toolbar select{width:auto;min-width:110px;margin:0}
+.toolbar button{width:auto;padding:10px 16px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+th{color:var(--muted);font-weight:500;font-size:12px;background:var(--panel2)}
+.scroll{overflow:auto;max-height:420px;border-radius:10px}
+.feedback{white-space:pre-wrap;max-width:420px;word-break:break-word;line-height:1.6}
+#dash{display:none}#loginError{color:var(--red);font-size:13px;min-height:20px}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}
+.badge.new{background:rgba(234,67,53,.15);color:#f28b82}
+.badge.read{background:rgba(245,197,24,.15);color:var(--gold)}
+.badge.resolved{background:rgba(0,168,132,.15);color:var(--cyan2)}
+.quick-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.quick-links a{display:inline-block;padding:8px 14px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);color:var(--cyan2);text-decoration:none;font-size:13px}
+.note{font-size:12px;color:var(--muted);line-height:1.7;margin-top:10px}
+.status-select{width:auto;min-width:120px;padding:8px 10px;font-size:12px;margin:0}
+.empty{color:var(--muted);padding:20px;text-align:center}
+@media(max-width:600px){.stat-card .stat{font-size:22px}th,td{padding:10px 6px;font-size:12px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="admin-head">
+  <div class="brand">
+    <div class="logo">M</div>
+    <div>
+      <h1>METRIC <span>مدیریت</span></h1>
+      <p class="muted" style="margin:2px 0 0">پنل خصوصی مدیر — این آدرس را عمومی نکنید</p>
+    </div>
+  </div>
+  <div class="quick-links"><a href="/" target="_blank">مشاهده سایت</a></div>
+</header>
+
+<section id="login" class="card">
+  <h2>ورود مدیر</h2>
+  <p class="muted">با نام کاربری و رمز تعریف‌شده در فایل .env وارد شوید.</p>
+  <form id="loginForm">
+    <input name="username" autocomplete="username" placeholder="نام کاربری مدیر" required>
+    <input name="password" type="password" autocomplete="current-password" placeholder="رمز عبور" required>
+    <button type="submit">ورود به پنل</button>
+  </form>
+  <p id="loginError"></p>
+</section>
+
+<section id="dash">
+  <div class="card">
+    <div class="toolbar">
+      <label>بازه
+        <select id="days">
+          <option value="7">۷ روز</option>
+          <option value="30" selected>۳۰ روز</option>
+          <option value="90">۹۰ روز</option>
+          <option value="365">یک سال</option>
+        </select>
+      </label>
+      <button id="refresh" type="button">به‌روزرسانی</button>
+      <button id="exportCsv" class="secondary" type="button">خروجی CSV</button>
+      <button id="aiRefresh" class="secondary" type="button">یادداشت AI</button>
+      <button id="logout" class="warn" type="button">خروج امن</button>
+    </div>
+    <p id="aiStatus" class="muted"></p>
+    <p class="note">آمار بر اساس رضایت کاربر (opt-in) است. شناسه‌ها ناشناس مرورگر هستند.</p>
+  </div>
+
+  <div class="grid">
+    <div class="stat-card"><div class="label">کل رویدادها</div><div id="events" class="stat">—</div></div>
+    <div class="stat-card"><div class="label">بازدیدکننده یکتا</div><div id="visitors" class="stat">—</div></div>
+    <div class="stat-card"><div class="label">تعداد مقایسه</div><div id="comparisons" class="stat">—</div></div>
+    <div class="stat-card"><div class="label">پیام‌های جدید</div><div id="newFeedback" class="stat">—</div></div>
+  </div>
+
+  <div class="card">
+    <h2>روند روزانه</h2>
+    <div class="scroll"><table><thead><tr><th>روز</th><th>بازدید</th><th>کاربران یکتا</th><th>مقایسه</th></tr></thead><tbody id="daily"></tbody></table></div>
+  </div>
+
+  <div class="card">
+    <h2>محبوب‌ترین مقایسه‌ها</h2>
+    <div class="scroll"><table><thead><tr><th>#</th><th>شهر اول</th><th>شهر دوم</th><th>تعداد</th></tr></thead><tbody id="popular"></tbody></table></div>
+  </div>
+
+  <div class="card">
+    <h2>پیام‌های کاربران (خصوصی)</h2>
+    <div class="scroll"><table><thead><tr><th>زمان</th><th>فرستنده</th><th>دسته</th><th>پیام</th><th>وضعیت</th><th>تغییر</th></tr></thead><tbody id="feedback"></tbody></table></div>
+  </div>
+
+  <div class="card">
+    <h2>میانبرها</h2>
+    <div class="quick-links">
+      <a href="/" target="_blank">صفحه اصلی</a>
+      <a href="/privacy.html" target="_blank">حریم خصوصی</a>
+      <a href="/terms.html" target="_blank">شرایط استفاده</a>
+    </div>
+    <p class="note">رمز و JWT فقط در .env • دیتابیس روی دیسک پایدار • آدرس /admin را عمومی نکنید</p>
+  </div>
+</section>
+</main>
+<script>
+let token = sessionStorage.getItem('metric_admin_token') || '';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const catLabel = { general:'نظر / پیشنهاد', bug:'گزارش مشکل', data:'اشتباه داده', idea:'ایده جدید' };
+function badge(status){const map={new:'جدید',read:'خوانده شد',resolved:'حل شد'};return `<span class="badge ${esc(status)}">${esc(map[status]||status)}</span>`}
+function showDash(){$('login').style.display='none';$('dash').style.display='block'}
+function showLogin(){$('dash').style.display='none';$('login').style.display='block'}
+if(token){showDash();load()}
+
+$('loginForm').onsubmit = async e => {
+  e.preventDefault();
+  $('loginError').textContent = '';
+  const f = new FormData(e.target);
+  try {
+    const r = await fetch('/api/admin/login', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(Object.fromEntries(f)) });
+    const d = await r.json();
+    if (!r.ok) throw Error(d.error || 'ورود ناموفق');
+    token = d.token;
+    sessionStorage.setItem('metric_admin_token', token);
+    showDash(); load();
+  } catch (err) { $('loginError').textContent = err.message || 'خطا در ورود'; }
+};
+
+async function load() {
+  try {
+    const r = await fetch('/api/admin/stats?days=' + $('days').value, { headers: { Authorization: 'Bearer ' + token } });
+    if (r.status === 401) { logout(); return; }
+    if (!r.ok) throw Error('خطا در دریافت آمار');
+    const d = await r.json();
+    $('events').textContent = (d.totals?.events ?? 0).toLocaleString('fa-IR');
+    $('visitors').textContent = (d.totals?.visitors ?? 0).toLocaleString('fa-IR');
+    $('comparisons').textContent = (d.totals?.comparisons ?? 0).toLocaleString('fa-IR');
+    const fb = d.feedback || [];
+    $('newFeedback').textContent = fb.filter(x => x.status === 'new').length.toLocaleString('fa-IR');
+    $('daily').innerHTML = (d.daily||[]).length ? d.daily.map(x => `<tr><td>${esc(x.day)}</td><td>${(x.visits||0).toLocaleString('fa-IR')}</td><td>${(x.visitors||0).toLocaleString('fa-IR')}</td><td>${(x.comparisons||0).toLocaleString('fa-IR')}</td></tr>`).join('') : '<tr><td colspan="4" class="empty">داده‌ای نیست</td></tr>';
+    $('popular').innerHTML = (d.popular||[]).length ? d.popular.map((x,i) => `<tr><td>${i+1}</td><td>${esc(x.city_a)}</td><td>${esc(x.city_b)}</td><td>${(x.count||0).toLocaleString('fa-IR')}</td></tr>`).join('') : '<tr><td colspan="4" class="empty">هنوز مقایسه‌ای نیست</td></tr>';
+    $('feedback').innerHTML = fb.length ? fb.map(x => `<tr>
+      <td>${esc(x.created_at)}</td>
+      <td>${esc(x.name||'—')}<br><small class="muted">${esc(x.email||'')}</small></td>
+      <td>${esc(catLabel[x.category]||x.category||'—')}</td>
+      <td class="feedback">${esc(x.message)}</td>
+      <td>${badge(x.status)}</td>
+      <td><select data-id="${x.id}" class="status-select status">
+        <option value="new" ${x.status==='new'?'selected':''}>جدید</option>
+        <option value="read" ${x.status==='read'?'selected':''}>خوانده شد</option>
+        <option value="resolved" ${x.status==='resolved'?'selected':''}>حل شد</option>
+      </select></td></tr>`).join('') : '<tr><td colspan="6" class="empty">پیامی نیست</td></tr>';
+    document.querySelectorAll('.status').forEach(el => {
+      el.onchange = async () => {
+        const r2 = await fetch('/api/admin/feedback/' + el.dataset.id, {
+          method:'PATCH', headers:{'Content-Type':'application/json', Authorization:'Bearer '+token},
+          body: JSON.stringify({ status: el.value })
+        });
+        if (r2.ok) load(); else alert('ذخیره نشد');
+      };
+    });
+    window.__lastStats = d;
+  } catch (err) { $('aiStatus').textContent = err.message || 'خطا'; }
+}
+
+function logout(){ token=''; sessionStorage.removeItem('metric_admin_token'); showLogin(); }
+$('refresh').onclick = load;
+$('days').onchange = load;
+$('logout').onclick = logout;
+
+$('aiRefresh').onclick = async () => {
+  const b = $('aiRefresh'); b.disabled = true;
+  $('aiStatus').textContent = 'در حال تولید…';
+  try {
+    const r = await fetch('/api/admin/ai-refresh', { method:'POST', headers:{ Authorization:'Bearer '+token } });
+    const d = await r.json();
+    if (!r.ok) throw Error(d.error || 'خطا');
+    $('aiStatus').textContent = d.note || 'انجام شد';
+  } catch (e) { $('aiStatus').textContent = e.message; }
+  finally { b.disabled = false; }
+};
+
+$('exportCsv').onclick = () => {
+  const d = window.__lastStats;
+  if (!d) { alert('ابتدا آمار را بارگذاری کنید'); return; }
+  const lines = ['type,day,visits,visitors,comparisons,city_a,city_b,count'];
+  (d.daily||[]).forEach(x => lines.push(`daily,${x.day},${x.visits||0},${x.visitors||0},${x.comparisons||0},,,`));
+  (d.popular||[]).forEach(x => lines.push(`popular,,,,,"${(x.city_a||'').replace(/"/g,'""')}","${(x.city_b||'').replace(/"/g,'""')}",${x.count||0}`));
+  const blob = new Blob(['\ufeff'+lines.join('\n')], { type:'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'metric-stats.csv'; a.click();
+};
+</script>
+</body>
+</html>
